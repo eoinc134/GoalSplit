@@ -91,6 +91,13 @@ export interface SyncStatusResponse {
   schedule: { intervalMinutes: number; nextRunAt: string | null };
 }
 
+// GET /api/dashboard/stats — runs only, distances in km.
+export interface DashboardStats {
+  totalRuns: number;
+  totalDistance: number;
+  weeklyDistance: number; // since Monday
+}
+
 // ── API envelope ────────────────────────────────────────────────────────────
 // Every JSON endpoint answers with one of these shapes (see
 // apps/api/src/lib/api-errors.ts). The web client unwraps `data`.

@@ -123,7 +123,7 @@ server.registerTool(
   {
     title: "Save weekly coaching note",
     description:
-      "Saves a markdown coaching note for one week to GoalSplit, where it shows on the dashboard. One note per week: " +
+      "Saves a markdown coaching note for one week to GoalSplit, which keeps them as a history of weekly reviews. One note per week: " +
       "saving again for the same week replaces it. Only save when the athlete has asked for a weekly review.",
     inputSchema: {
       week_start: z
@@ -158,13 +158,13 @@ const REVIEW_INSTRUCTIONS = `You are reviewing this runner's training week. They
    - Where training and recovery signals disagree, say so.
    - When comparing a race or effort with a target, compare pace per km (recorded distances often differ from the nominal one) and check the arithmetic.
    - If a recovery signal looks like illness or injury, say so plainly: health comes before the study.
-4. Show the review to the athlete, then save it with save_weekly_note (week_start = that week's Monday) so it appears on their dashboard.`;
+4. Show the review to the athlete, then save it with save_weekly_note (week_start = that week's Monday) so it's kept with their earlier reviews.`;
 
 server.registerPrompt(
   "weekly_review",
   {
     title: "Weekly training review",
-    description: "Review of the last complete week: plan adherence, training load and recovery, saved to the dashboard.",
+    description: "Review of the last complete week: plan adherence, training load and recovery, saved to GoalSplit.",
     argsSchema: {
       focus: z
         .string()
