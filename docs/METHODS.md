@@ -17,6 +17,7 @@ end), applied to one athlete's Strava and Garmin data. Implementation lives in
 - [Race predictions](#race-predictions)
 - [Recovery](#recovery)
 - [Run classification](#run-classification)
+- [Fitness snapshot](#fitness-snapshot)
 - [Context and confounders](#context-and-confounders)
 - [Known limitations](#known-limitations)
 - [References](#references)
@@ -423,6 +424,36 @@ tag always wins. Otherwise:
    longest 60+ minute run still counts as long.
 
 Runs with at least 15 m of climbing per km are also flagged **hilly**.
+
+## Fitness snapshot
+
+The dashboard's at-a-glance check on a training block
+([`fitness-snapshot.ts`](../apps/api/src/lib/fitness-snapshot.ts)). Every marker compares
+the **last 28 days with the 28 before**, the same split the efficiency trend uses, and
+shows a 12-week sparkline (the current, partial week is the highlighted point). Nothing
+in it is a new model. It pools the stream summaries described above.
+
+| Marker | Definition | Verdict from |
+|---|---|---|
+| Weekly volume | Mean run km over the last 4 complete weeks vs the 4 before. Weeks before the first activity count as missing, not 0 km | None: more isn't always better |
+| Fitness (CTL) | Current CTL, its 7-day ramp, TSB and the ACWR band | None (the ACWR band carries the risk reading) |
+| Resting HR | Mean of the last 7 days vs the mean of the 28 days before. Needs 3 and 7 mornings | Lower = better; ±1 bpm is steady |
+| Easy run HR | Easy and recovery runs of 20+ min with HR, pooled by time: average HR and GAP pace | EF of the pooled runs |
+| Aerobic pace (Z2) | GAP pace for all time with HR in Z2, every run pooled. Needs 10+ min in the band in each window | Faster = better |
+| Threshold pace (Z4) | As Z2 pace, for HR in Z4 | Faster = better |
+| Long run HR | Long runs (definition above), pooled as for easy runs, plus the latest long run's distance, pace and drift | EF of the pooled runs |
+
+**Verdicts.** *Improving*, *Steady* or *Slipping*. EF and pace changes under ±1.5 % read
+as steady, about the run-to-run noise in either. Easy and long runs need at least two runs
+in each window, or the values are shown with no verdict. HR on its own gets no verdict,
+because it moves with pace: a faster easy run at the same HR is an improvement, and EF
+(speed per heartbeat) captures that.
+
+**Threshold pace is a trend, not a race pace.** It pools time spent in Z4 wherever it
+happened. In interval sessions HR lags the effort, so recovery jogs that start in Z4 pull
+the figure slower than true threshold pace. The bias is similar from week to week, so the
+direction is meaningful even though the absolute pace is conservative. Z4 is 80–90 % of
+HR reserve, an approximation of lactate threshold rather than a tested one.
 
 ## Context and confounders
 

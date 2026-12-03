@@ -345,7 +345,7 @@ All `/api` routes need the API key (`x-api-key` or `Authorization: Bearer`) when
 | `/api/training/efficiency?days=28–730` | Per-run EF, rolling median, Z2 pace, temperature model, change points |
 | `/api/training/long-runs?days=28–1095` | Long-run drift/fade/HR rise, durability bins |
 | `/api/training/weekly-review?weeks=1–12&format=markdown\|json` | Weekly training + recovery digest, used by the MCP server (markdown by default) |
-| `/api/dashboard/stats` | Run count, total and this-week distance |
+| `/api/dashboard/snapshot` | Fitness snapshot for the dashboard: last 28 days vs the 28 before |
 
 **Activities and records**
 

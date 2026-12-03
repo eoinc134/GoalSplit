@@ -63,7 +63,7 @@ function round1(v: number): number {
   return Math.round(v * 10) / 10;
 }
 
-function emptySegment(): Segment {
+export function emptySegment(): Segment {
   return { seconds: 0, distanceM: 0, gapDistanceM: 0, hrSum: 0, hrSeconds: 0 };
 }
 
@@ -173,12 +173,12 @@ export function computeActivityMetrics(streams: Record<string, unknown>, ctx: Me
 // ── Derived per-run figures ─────────────────────────────────────────────────
 
 // Speed in m/min — Friel's efficiency-factor convention.
-function segmentEf(seg: Segment): number | null {
+export function segmentEf(seg: Segment): number | null {
   if (seg.seconds <= 0 || seg.hrSeconds <= 0) return null;
   return seg.gapDistanceM / (seg.seconds / 60) / (seg.hrSum / seg.hrSeconds);
 }
 
-function mergeSegments(a: Segment, b: Segment): Segment {
+export function mergeSegments(a: Segment, b: Segment): Segment {
   return {
     seconds: a.seconds + b.seconds,
     distanceM: a.distanceM + b.distanceM,

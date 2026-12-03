@@ -91,11 +91,87 @@ export interface SyncStatusResponse {
   schedule: { intervalMinutes: number; nextRunAt: string | null };
 }
 
-// GET /api/dashboard/stats — runs only, distances in km.
-export interface DashboardStats {
-  totalRuns: number;
-  totalDistance: number;
-  weeklyDistance: number; // since Monday
+// ── Fitness snapshot (GET /api/dashboard/snapshot) ───────────────────────────
+// The home page's at-a-glance view: each marker over the last 28 days against
+// the 28 before (recovery: last 7 days against the 28 before), plus a 12-week
+// series for the sparkline. Definitions in docs/METHODS.md "Fitness snapshot".
+
+// better / worse only where one direction is clearly good; null when the
+// metric has no good direction (volume, CTL) or there isn't enough data.
+export type SnapshotVerdict = "better" | "steady" | "worse";
+
+export interface SnapshotComparison {
+  recent: number | null;
+  prior: number | null;
+  change: number | null; // recent − prior, in the metric's own units
+  changePct: number | null;
+  verdict: SnapshotVerdict | null;
+}
+
+export interface SnapshotPoint {
+  date: string; // week start (Monday) for weekly series, the day for daily ones
+  value: number | null;
+}
+
+// Runs pooled over a window: time-weighted HR and grade-adjusted pace.
+export interface SnapshotRunGroup {
+  avgHr: SnapshotComparison;
+  gapPaceSecPerKm: SnapshotComparison;
+  ef: SnapshotComparison; // carries the verdict: speed per heartbeat
+  recentRuns: number;
+  priorRuns: number;
+  weekly: SnapshotPoint[]; // weekly pooled avg HR
+}
+
+export interface SnapshotPaceAtHr {
+  band: { minBpm: number; maxBpm: number | null; label: string } | null;
+  pace: SnapshotComparison; // GAP s/km while HR was in the band; lower = better
+  recentMinutes: number;
+  weekly: SnapshotPoint[]; // weekly GAP pace in the band
+}
+
+export interface FitnessSnapshot {
+  asOf: string; // YYYY-MM-DD, local
+  windowDays: number; // 28
+  volume: {
+    weeklyKm: SnapshotComparison; // mean of the last 4 complete weeks vs the 4 before; no verdict
+    thisWeekKm: number;
+    thisWeekDays: number; // days elapsed in the current week, 1–7
+    weekly: SnapshotPoint[]; // run km per week, current (partial) week last
+  };
+  load: {
+    ctl: number;
+    rampRate: number; // CTL change over 7 days
+    tsb: number;
+    acwr: number | null;
+    band: AcwrBand | null;
+    insufficientHistory: boolean;
+    weekly: SnapshotPoint[]; // CTL at the end of each week (today for the current one)
+  };
+  easyRuns: SnapshotRunGroup;
+  longRuns: SnapshotRunGroup & {
+    decouplingPct: SnapshotComparison; // median per window; lower = better, informational
+    latest: {
+      activityId: string;
+      activityName: string;
+      localDate: string;
+      distanceM: number;
+      movingTimeS: number;
+      avgHr: number | null;
+      gapPaceSecPerKm: number | null;
+      decouplingPct: number | null;
+    } | null;
+  };
+  aerobicPace: SnapshotPaceAtHr; // Z2
+  thresholdPace: SnapshotPaceAtHr; // Z4
+  recovery: {
+    restingHr: SnapshotComparison; // 7-day mean vs the 28 days before; lower = better
+    elevatedDays7d: number;
+    sleepHours7d: number | null;
+    readiness: { day: string; score: number; label: Readiness["label"] } | null;
+    garminLatestDay: string | null;
+    weekly: SnapshotPoint[]; // weekly mean resting HR
+  };
 }
 
 // ── API envelope ────────────────────────────────────────────────────────────

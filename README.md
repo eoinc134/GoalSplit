@@ -53,7 +53,7 @@ stages, Body Battery charge and drain, and stress.
 
 ![Next-morning response table, sleep stages, Body Battery and stress charts](docs/images/recovery-2.png)
 
-**Dashboard:** headline stats, fitness and recent activities.
+**Dashboard:** a fitness snapshot (volume, CTL, resting HR, easy and long run HR, Z2 and threshold pace), each over the last 28 days against the 28 before.
 
 ![Dashboard with totals, fitness, resting HR and latest PR](docs/images/dashboard.png)
 
